@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electrónica TechVolt - Sistema de Gestión de Inventario</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="pagina-completa">
+        <header>
+            <h1>Tienda de Electrónica "TechVolt"</h1>
+            <p>Tu tienda escolar de confianza para componentes y gadgets — Panel de Administración</p>
+        </header>
+
+        <nav>
+            <input type="checkbox" id="menu-check" class="check-control">
+            <label for="menu-check" class="icono-hamburguesa">
+                ☰ Menú de Secciones
+            </label>
+            <ul class="menu-enlaces">
+                <li><a href="#inicio">Inicio</a></li>
+                <li><a href="#gestion">Gestión CRUD</a></li>
+                <li><a href="#catalogo">Catálogo Visual</a></li>
+                <li><a href="#inventario">Tabla de Inventario</a></li>
+                <li><a href="#promociones">Promociones</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <section id="inicio">
+                <h2>Bienvenidos a TechVolt</h2>
+                <article class="banner">
+                    <div>
+                        <h3>¡Sistema Full-Stack de Administración de Productos!</h3>
+                        <p>Administra en tiempo real el catálogo de accesorios, componentes de cómputo y dispositivos conectados a MySQL mediante Node.js y Express.</p>
+                    </div>
+                    <img src="https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=800&q=80" alt="Banner de Electrónica">
+                </article>
+            </section>
+
+            <!-- PANEL DE ALERTAS -->
+            <div id="alerta-mensaje" class="alerta oculto" role="alert"></div>
+
+            <!-- MÓDULO CRUD: FORMULARIO Y BÚSQUEDA -->
+            <section id="gestion" class="panel-crud">
+                <div class="grid-dos-columnas">
+                    <!-- Formulario de Registro y Actualización -->
+                    <div class="card">
+                        <h2 id="titulo-formulario">Registrar Nuevo Producto</h2>
+                        <form id="form-producto" class="formulario" novalidate>
+                            <input type="hidden" id="producto-id">
+
+                            <div class="campo">
+                                <label for="nombre">Nombre del Producto *:</label>
+                                <input type="text" id="nombre" name="nombre" placeholder="Ej. Teclado Mecánico RGB" required>
+                            </div>
+
+                            <div class="campo">
+                                <label for="categoria">Categoría *:</label>
+                                <input type="text" id="categoria" name="categoria" placeholder="Ej. Periféricos, Audio, Monitores" required>
+                            </div>
+
+                            <div class="campo">
+                                <label for="marca">Marca *:</label>
+                                <input type="text" id="marca" name="marca" placeholder="Ej. HyperTech, Logitech" required>
+                            </div>
+
+                            <div class="fila-doble">
+                                <div class="campo">
+                                    <label for="precio">Precio ($ MXN) *:</label>
+                                    <input type="number" id="precio" name="precio" step="0.01" min="0.01" placeholder="450.00" required>
+                                </div>
+
+                                <div class="campo">
+                                    <label for="stock">Stock (Ejemplares) *:</label>
+                                    <input type="number" id="stock" name="stock" step="1" min="0" placeholder="10" required>
+                                </div>
+                            </div>
+
+                            <div class="campo">
+                                <label for="imagen_url">URL de Imagen (Opcional):</label>
+                                <input type="url" id="imagen_url" name="imagen_url" placeholder="https://ejemplo.com/imagen.jpg">
+                            </div>
+
+                            <div class="botones-formulario">
+                                <button type="submit" id="btn-guardar" class="btn-primario">Guardar Producto</button>
+                                <button type="button" id="btn-actualizar" class="btn-advertencia oculto" onclick="actualizarProducto()">Actualizar Producto</button>
+                                <button type="button" id="btn-cancelar" class="btn-secundario" onclick="limpiarFormulario()">Limpiar</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Buscador por ID y Resumen -->
+                    <div class="card">
+                        <h2>Consulta por Identificador y Métricas</h2>
+                        <div class="busqueda-box">
+                            <label for="buscar-id">Buscar Producto por ID:</label>
+                            <div class="fila-busqueda">
+                                <input type="number" id="buscar-id" min="1" placeholder="Ingresa el ID (Ej. 1)">
+                                <button type="button" class="btn-primario" onclick="buscarProductoPorId()">Buscar</button>
+                                <button type="button" class="btn-secundario" onclick="consultarProductos()">Ver Todos</button>
+                            </div>
+                            <div id="resultado-busqueda" class="resultado-detalle oculto"></div>
+                        </div>
+
+                        <div class="metricas-grid">
+                            <div class="metrica-item">
+                                <span class="metrica-valor" id="total-productos">0</span>
+                                <span class="metrica-label">Productos Registrados</span>
+                            </div>
+                            <div class="metrica-item">
+                                <span class="metrica-valor" id="total-stock">0</span>
+                                <span class="metrica-label">Unidades en Stock</span>
+                            </div>
+                        </div>
+
+                        <aside class="aviso-interno">
+                            <h3>📌 Aviso Importante</h3>
+                            <p><strong>Horario de atención:</strong> Lunes a Viernes de 9:00 AM a 6:00 PM.</p>
+                            <p>Realizamos entregas dentro del campus escolar y envíos locales.</p>
+                        </aside>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CATÁLOGO VISUAL DINÁMICO -->
+            <section id="catalogo">
+                <h2>Nuestros Productos (Vista en Tiempo Real)</h2>
+                <div id="contenedor-productos" class="contenedor-productos">
+                    <!-- Tarjetas renderizadas dinámicamente desde MySQL -->
+                </div>
+            </section>
+
+            <!-- TABLA DE INVENTARIO CRUD -->
+            <section id="inventario">
+                <h2>Inventario Detallado</h2>
+                <div class="tabla-responsive">
+                    <table id="tabla-productos">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Categoría</th>
+                                <th>Marca</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpo-tabla">
+                            <!-- Filas generadas dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECCIÓN ORIGINAL DE PROMOCIONES -->
+            <section id="promociones">
+                <h2>Promociones Especiales</h2>
+                <p>Aprovecha los descuentos de esta semana:</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Precio Normal</th>
+                            <th>Precio de Oferta</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Kit Teclado + Mouse Gamer</td>
+                            <td>$930.00</td>
+                            <td><strong>$750.00</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Audífonos Diadema Bluetooth</td>
+                            <td>$550.00</td>
+                            <td><strong>$400.00</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Memoria USB 64GB</td>
+                            <td>$200.00</td>
+                            <td><strong>$120.00</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Electrónica TechVolt - Sistema Web Full-Stack con Node.js, Express y MySQL</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
